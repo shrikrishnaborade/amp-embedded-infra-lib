@@ -126,6 +126,44 @@ TEST_F(ConnectionMbedTlsTest, send_and_receive_data)
     observer1->Subject().AbortAndDestroy();
 }
 
+#if EMIL_MBEDTLS_SEND_BUFFER_SIZE >= 6148
+TEST_F(ConnectionMbedTlsTest, send_large_payload_over_constrained_transport)
+{
+    services::ConnectionFactoryMbedTls::WithMaxConnectionsListenersAndConnectors<2, 1, 0> tlsNetworkServer{ loopBackNetwork, serverCertificates, randomDataGenerator };
+    services::ConnectionFactoryMbedTls::WithMaxConnectionsListenersAndConnectors<2, 0, 1> tlsNetworkClient{ loopBackNetwork, clientCertificates, randomDataGenerator };
+    infra::SharedPtr<void> listener = tlsNetworkServer.Listen(1234, serverObserverFactory);
+
+    EXPECT_CALL(clientObserverFactory, Port()).WillOnce(testing::Return(1234));
+    tlsNetworkClient.Connect(clientObserverFactory);
+
+    infra::SharedOptional<services::ConnectionObserverStub> serverObserver;
+    infra::SharedOptional<services::ConnectionObserverStub> clientObserver;
+    EXPECT_CALL(serverObserverFactory, ConnectionAccepted(testing::_, testing::_))
+        .WillOnce(testing::Invoke([&](infra::AutoResetFunction<void(infra::SharedPtr<services::ConnectionObserver> connectionObserver)> createdObserver, services::IPAddress)
+            {
+                createdObserver(serverObserver.Emplace());
+            }));
+    EXPECT_CALL(clientObserverFactory, Address());
+    EXPECT_CALL(clientObserverFactory, ConnectionEstablished(testing::_))
+        .WillOnce(testing::Invoke([&](infra::AutoResetFunction<void(infra::SharedPtr<services::ConnectionObserver> connectionObserver)> createdObserver)
+            {
+                createdObserver(clientObserver.Emplace());
+            }));
+    ExecuteAllActions();
+
+    std::vector<uint8_t> data(6148);
+    for (std::size_t i = 0; i != data.size(); ++i)
+        data[i] = static_cast<uint8_t>(i);
+
+    ASSERT_THAT(serverObserver->Subject().MaxSendStreamSize(), testing::Ge(data.size()));
+    serverObserver->SendData(data);
+    ExecuteAllActions();
+    EXPECT_THAT(clientObserver->receivedData, testing::ElementsAreArray(data));
+
+    serverObserver->Subject().AbortAndDestroy();
+}
+#endif
+
 TEST_F(ConnectionMbedTlsTest, reopen_connection)
 {
     services::ConnectionFactoryMbedTls::WithMaxConnectionsListenersAndConnectors<2, 1, 0> tlsNetworkServer(loopBackNetwork, serverCertificates, randomDataGenerator);

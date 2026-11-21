@@ -18,6 +18,10 @@
 #include "services/network/ConnectionFactoryWithNameResolver.hpp"
 #include "services/network/MbedTlsSession.hpp"
 
+#ifndef EMIL_MBEDTLS_SEND_BUFFER_SIZE
+#define EMIL_MBEDTLS_SEND_BUFFER_SIZE 1024
+#endif
+
 namespace services
 {
     class ConnectionMbedTls
@@ -129,7 +133,7 @@ namespace services
         mbedtls_ctr_drbg_context ctr_drbg;
 
         infra::BoundedDeque<uint8_t>::WithMaxSize<1024> receiveBuffer;
-        infra::BoundedVector<uint8_t>::WithMaxSize<1024> sendBuffer;
+        infra::BoundedVector<uint8_t>::WithMaxSize<EMIL_MBEDTLS_SEND_BUFFER_SIZE> sendBuffer;
         infra::BoundedString::WithStorage<MBEDTLS_SSL_MAX_HOST_NAME_LEN + 1> terminatedHostname;
         bool sending = false;
 

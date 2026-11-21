@@ -117,6 +117,10 @@ if (EMIL_INCLUDE_MBEDTLS OR NOT EMIL_EXTERNAL_MBEDTLS_TARGET STREQUAL "")
 
     target_compile_definitions(services.network PRIVATE EMIL_MBEDTLS_CUSTOM_ENTROPY=$<BOOL:${EMIL_MBEDTLS_CUSTOM_ENTROPY}>)
 
+    if (DEFINED EMIL_MBEDTLS_SEND_BUFFER_SIZE)
+        target_compile_definitions(services.network PUBLIC EMIL_MBEDTLS_SEND_BUFFER_SIZE=${EMIL_MBEDTLS_SEND_BUFFER_SIZE})
+    endif()
+
     target_sources(services.network PRIVATE
         CertificatesMbedTls.cpp
         CertificatesMbedTls.hpp
