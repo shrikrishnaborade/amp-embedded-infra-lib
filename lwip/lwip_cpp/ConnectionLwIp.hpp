@@ -14,10 +14,16 @@
 #include "services/network/Address.hpp"
 #include "services/network/Connection.hpp"
 
+#ifndef EMIL_LWIP_SEND_MEMORY_POOL_SIZE
+#define EMIL_LWIP_SEND_MEMORY_POOL_SIZE TCP_SND_QUEUELEN
+#endif
+
 namespace services
 {
     static const uint32_t tcpSndBuf = TCP_SND_BUF;
     static const uint32_t tcpSndQueueLen = TCP_SND_QUEUELEN;
+    // Number of TCP_MSS sized buffers shared by all connections; each one is in use until its data is acknowledged
+    static const uint32_t sendMemoryPoolSize = EMIL_LWIP_SEND_MEMORY_POOL_SIZE;
     static const uint32_t tcpWnd = TCP_WND;
 
     class ConnectionFactoryLwIp;
@@ -115,7 +121,7 @@ namespace services
         infra::TimerSingleShot retrySendTimer;
         infra::BoundedDeque<infra::ConstByteRange>::WithMaxSize<tcpSndQueueLen> sendBuffers;
         infra::ByteRange sendBufferForStream;
-        static infra::BoundedList<std::array<uint8_t, TCP_MSS>>::WithMaxSize<tcpSndQueueLen> sendMemoryPool;
+        static infra::BoundedList<std::array<uint8_t, TCP_MSS>>::WithMaxSize<sendMemoryPoolSize> sendMemoryPool;
         static infra::IntrusiveList<ConnectionLwIp> sendMemoryPoolWaiting;
 
         pbuf* receivedData = nullptr;

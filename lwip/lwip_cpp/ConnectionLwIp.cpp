@@ -10,7 +10,7 @@ namespace services
         tcp_ext_arg_callbacks emptyCallbacks{};
     }
 
-    infra::BoundedList<std::array<uint8_t, TCP_MSS>>::WithMaxSize<tcpSndQueueLen> ConnectionLwIp::sendMemoryPool;
+    infra::BoundedList<std::array<uint8_t, TCP_MSS>>::WithMaxSize<sendMemoryPoolSize> ConnectionLwIp::sendMemoryPool;
     infra::IntrusiveList<ConnectionLwIp> ConnectionLwIp::sendMemoryPoolWaiting;
 
     ConnectionLwIp::ConnectionLwIp(ConnectionFactoryLwIp& factory, tcp_pcb* control)

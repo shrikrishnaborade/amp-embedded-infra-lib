@@ -16,6 +16,10 @@ else()
     )
 endif()
 
+if (DEFINED EMIL_LWIP_SEND_MEMORY_POOL_SIZE)
+    target_compile_definitions(lwip.lwip_cpp PUBLIC EMIL_LWIP_SEND_MEMORY_POOL_SIZE=${EMIL_LWIP_SEND_MEMORY_POOL_SIZE})
+endif()
+
 if (${CMAKE_CXX_COMPILER_ID} STREQUAL AppleClang)
     target_compile_options(lwip.lwip_cpp PRIVATE -Wno-macro-redefined)
 endif()
