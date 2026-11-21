@@ -75,6 +75,36 @@ TEST_F(WebSocketServerConnectionObserverTest, MaxSendStreamSize)
     EXPECT_EQ(512, webSocket->MaxSendStreamSize());
 }
 
+TEST_F(WebSocketServerConnectionObserverTest, send_six_kibibytes_in_one_frame)
+{
+    testing::StrictMock<services::ConnectionStub> lowerConnection;
+    lowerConnection.maxSendStreamSize = 6148;
+    infra::SharedPtr<services::Connection> lowerConnectionPtr{ infra::UnOwnedSharedPtr(lowerConnection) };
+    infra::SharedOptional<services::WebSocketServerConnectionObserver::WithBufferSizes<6144, 512>> largeWebSocket;
+    testing::StrictMock<services::ConnectionObserverFullMock> observer;
+    lowerConnection.Attach(largeWebSocket.Emplace());
+    EXPECT_CALL(observer, Attached());
+    largeWebSocket->Attach(infra::UnOwnedSharedPtr(observer));
+
+    std::vector<uint8_t> payload(6144, 0x5a);
+    std::vector<uint8_t> expected{ 0x82, 0x7e, 0x18, 0x00 };
+    expected.insert(expected.end(), payload.begin(), payload.end());
+    ASSERT_THAT(largeWebSocket->MaxSendStreamSize(), testing::Ge(payload.size()));
+    EXPECT_CALL(observer, SendStreamAvailable(testing::_))
+        .WillOnce(testing::Invoke([&payload](infra::SharedPtr<infra::StreamWriter>&& writer)
+            {
+                infra::DataOutputStream::WithErrorPolicy stream{ *writer };
+                stream << infra::MakeRange(payload);
+            }));
+
+    largeWebSocket->RequestSendStream(payload.size());
+    ExecuteAllActions();
+    EXPECT_THAT(lowerConnection.sentData, testing::ElementsAreArray(expected));
+
+    EXPECT_CALL(observer, Detaching());
+    lowerConnection.Detach();
+}
+
 TEST_F(WebSocketServerConnectionObserverTest, CloseAndDestroy_closes_websocket)
 {
     EXPECT_CALL(connection, CloseAndDestroyMock());
