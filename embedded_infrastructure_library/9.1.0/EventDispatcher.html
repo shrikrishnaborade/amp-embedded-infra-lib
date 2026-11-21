@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Event Dispatcher :: Embedded Infrastructure Library</title>
+    <link rel="canonical" href="https://philips-software.github.io/amp-embedded-infra-lib/embedded_infrastructure_library/9.1.0/EventDispatcher.html">
+    <meta name="generator" content="Antora 3.1.15">
+    <link rel="stylesheet" href="../../_/css/centralesans.css">
+    <link rel="stylesheet" href="../../_/css/site.css">
+    <link rel="stylesheet" href="../../_/css/site-extra.css">
+    <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+
+    <link rel="stylesheet" href="../../_/css/site-extra.css">
+    <link rel="stylesheet" href="../../_/css/centralesans.css">
+
+      </head>
+  <body class="article">
+<header class="header" role="banner">
+    <div class="header-top-row">
+        <div class="container">
+            <nav class="navbar">
+                <div class="navbar-brand">
+                    <a class="navbar-brand">
+                        <img class="scale-down"  src="../../philips-logo.png" alt="Philips"/>
+                    </a>
+                    <a class="navbar-item" href="https://philips-software.github.io/amp-embedded-infra-lib">Embedded Infrastructure Library</a>
+                    <button class="navbar-burger" data-target="topbar-nav">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </button>
+                </div>
+                <div id="topbar-nav" class="navbar-menu">
+                    <div class="navbar-end">
+                        <a class="navbar-item" href="https://github.com/philips-software/amp-embedded-infra-lib">
+                            <span class="icon">
+                                <svg aria-labelledby="simpleicons-github-icon" role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <title id="simpleicons-github-icon">GitHub</title>
+                                <path fill="#f5f5f5" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+                            </span>
+                        </a>
+                    </div>
+                </div>
+            </nav>
+        </div>
+    </div>
+</header>
+<div class="body">
+<main class="article">
+<div class="toolbar toolbar-wrap">
+  <div class="toolbar" role="navigation">
+  <button class="nav-toggle"></button>
+    <a href="index.html" class="home-link"></a>
+  <nav class="breadcrumbs" aria-label="breadcrumbs">
+  <ul>
+    <li><a href="index.html">Embedded Infrastructure Library documentation</a></li>
+    <li><a href="EventDispatcher.html">Event Dispatcher</a></li>
+  </ul>
+</nav>
+      <div class="edit-this-page"><a href="file:///home/runner/work/amp-embedded-infra-lib/amp-embedded-infra-lib/documents/modules/ROOT/pages/EventDispatcher.adoc">Edit this page</a></div>
+  </div>
+</div>
+  <div class="content">
+<div class="nav-container" data-component="embedded_infrastructure_library" data-version="9.1.0">
+  <aside class="nav">
+    <div class="panels">
+<div class="nav-panel-menu is-active" data-panel="menu">
+  <nav class="nav-menu">
+    <button class="nav-menu-toggle" aria-label="Toggle expand/collapse all" style="display: none"></button>
+    <h3 class="title"><a href="index.html">Embedded Infrastructure Library documentation</a></h3>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="ExecutionModel.html">Execution Model</a>
+  </li>
+  <li class="nav-item is-current-page" data-depth="1">
+    <a class="nav-link" href="EventDispatcher.html">Event Dispatcher</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="ClaimableResource.html">ClaimableResource</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="MemoryRange.html">MemoryRange</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="Containers.html">Containers</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="EchoProtocol.html">Echo Protocol</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="EchoServices.html">Echo Services</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="EchoServices/GapPeripheral.html">GapPeripheral</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="EchoServices/GapCentral.html">GapCentral</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="EchoServices/GattServerDisService.html">GattServerDisService</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="EchoServices/GattClient.html">GattClient</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="EchoServices/EndToEndFlows.html">BLE End-to-End Flows</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="Sesame.html">Sesame</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="NetworkConnections.html">NetworkConnections</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="CodingStandard.html">Coding Standard</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </nav>
+</div>
+<div></div>
+    </div>
+  </aside>
+</div>
+<aside class="toc sidebar" data-title="Contents" data-levels="2">
+  <div class="toc-menu"></div>
+</aside>
+<article class="doc">
+<h1 class="page">Event Dispatcher</h1>
+<div class="sect1">
+<h2 id="_introduction"><a class="anchor" href="#_introduction"></a>Introduction</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>This page provides practical guidance for using the event dispatcher in Embedded Infrastructure Library,
+with a focus on lifetime management and common pitfalls.</p>
+</div>
+<div class="paragraph">
+<p>For the high-level execution model, see <a href="ExecutionModel.html" class="xref page">Execution Model</a>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_scheduling_work"><a class="anchor" href="#_scheduling_work"></a>Scheduling work</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Use <code>Schedule()</code> to queue small units of work on the dispatcher. Scheduled actions are executed one by one,
+which avoids most synchronization concerns that are common in multi-threaded code.</p>
+</div>
+<div class="paragraph">
+<p><code>Schedule()</code> takes an <code>infra::Function&lt;void()&gt;</code>, and is therefore often used with lambda functions.
+Applications typically create an event dispatcher during startup. This event dispatcher is globally available via <code>infra::EventDispatcher::Instance()</code>. By invoking <code>Run()</code> on that event dispatcher from <code>main()</code>, that event dispatcher indefinitely executes all scheduled actions.</p>
+</div>
+<div class="paragraph">
+<p>Actions on the dispatcher should be short and non-blocking. Long-running work should start asynchronously,
+and completion should schedule follow-up work back on the dispatcher.</p>
+</div>
+<div class="sect2">
+<h3 id="_capturing_state_in_scheduled_lambdas"><a class="anchor" href="#_capturing_state_in_scheduled_lambdas"></a>Capturing state in scheduled lambdas</h3>
+<div class="paragraph">
+<p>Be careful when capturing state in lambdas passed to <code>Schedule()</code>. Scheduled work runs later,
+so both lifetime and value stability must be considered.</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Capturing by reference (or by capturing <code>this</code>) means the lambda observes the value at the time it executes, not at the time it is scheduled.</p>
+</li>
+<li>
+<p>This is often undesirable for critical updates, such as reporting a specific status, where the original value must be preserved. In that case, capture that status explicitly by value.</p>
+</li>
+<li>
+<p>Capture size is typically limited, so large state is sometimes stored on <code>this</code> instead of inside the lambda. When doing that, remember that the state read by the lambda may have changed before execution.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>When scheduling work on an object that may be destroyed before execution, use one of the lifetime management patterns below.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_lifetime_management_patterns"><a class="anchor" href="#_lifetime_management_patterns"></a>Lifetime management patterns</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The most common source of bugs is scheduled work outliving the object that scheduled it.
+The patterns below are typical ways to manage that.</p>
+</div>
+<div class="sect2">
+<h3 id="_keep_object_alive_for_the_full_runtime"><a class="anchor" href="#_keep_object_alive_for_the_full_runtime"></a>Keep object alive for the full runtime</h3>
+<div class="paragraph">
+<p>The simplest strategy is to keep an object alive until application shutdown.
+This avoids lifetime races at the cost of less flexible ownership.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_use_infraeventdispatcherwithweakptr"><a class="anchor" href="#_use_infraeventdispatcherwithweakptr"></a>Use <code>infra::EventDispatcherWithWeakPtr</code></h3>
+<div class="paragraph">
+<p><code>infra::EventDispatcherWithWeakPtr</code> supports scheduling actions with an <code>infra::WeakPtr&lt;T&gt;</code>.
+When the action is about to run, the weak pointer is promoted to <code>infra::SharedPtr&lt;T&gt;</code>:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>If promotion succeeds, the object is still alive and the action runs.</p>
+</li>
+<li>
+<p>If promotion fails, the object already expired and the action is skipped.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>This pattern avoids executing callbacks on destroyed objects. Memory overhead is generally negligible,
+but the ownership model is more complex than direct scheduling.</p>
+</div>
+<div class="paragraph">
+<p>When objects contain other objects managed by shared pointers, <code>infra::MakeContainedSharedObject()</code>
+can simplify ownership by tying lifetimes together.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_make_objects_stoppable"><a class="anchor" href="#_make_objects_stoppable"></a>Make objects stoppable</h3>
+<div class="paragraph">
+<p>Use <code>services::Stoppable</code> when teardown must be explicit and asynchronous.
+<code>Stop(onDone)</code> allows pending asynchronous work to complete or cancel before destruction.</p>
+</div>
+<div class="paragraph">
+<p>Important constraints:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><code>Stop()</code> is asynchronous and therefore should not be called from a destructor.</p>
+</li>
+<li>
+<p>Destruction should happen only after <code>onDone</code> is called.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>Tradeoffs:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Memory cost is low.</p>
+</li>
+<li>
+<p>The model is usually straightforward to understand.</p>
+</li>
+<li>
+<p>Destruction flow is more complex because shutdown must wait for asynchronous completion.</p>
+</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+</article>
+  </div>
+</main>
+</div>
+<footer class="footer">
+  <p>© Koninklijke Philips N.V., 2022. All rights reserved.</p>
+</footer>
+
+<script type="text/javascript" src="../../_/js/medium-zoom.min.js"></script>
+<script type="text/javascript">
+mediumZoom('.data-zoomable img', {
+  margin: 50,
+  background: '#FFFFFFA1',
+})
+</script>
+<script id="site-script" src="../../_/js/site.js" data-ui-root-path="../../_"></script>
+<script async src="../../_/js/vendor/highlight.js"></script>
+<script src="../../_/js/vendor/lunr.js"></script>
+<script src="../../_/js/search-ui.js" id="search-ui-script" data-site-root-path="../.." data-snippet-length="100" data-stylesheet="../../_/css/search.css"></script>
+<script async src="../../search-index.js"></script>
+  </body>
+</html>
