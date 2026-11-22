@@ -42,3 +42,7 @@ target_sources(lwip.lwip_cpp PRIVATE
     NameResolverLwIp.cpp
     NameResolverLwIp.hpp
 )
+
+if (NOT EMIL_EXTERNAL_LWIP_TARGET)
+    add_subdirectory(test)
+endif()

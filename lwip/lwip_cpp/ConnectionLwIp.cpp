@@ -43,6 +43,9 @@ namespace services
 
         factory.connections.erase_slow(*this);
 
+        if (sendMemoryPoolWaiting.has_element(*this))
+            sendMemoryPoolWaiting.erase(*this);
+
         while (!sendBuffers.empty())
         {
             RemoveFromPool(sendBuffers.front());
@@ -54,9 +57,6 @@ namespace services
 
         if (!sendBuffer.empty())
             RemoveFromPool(sendBuffer);
-
-        if (sendMemoryPoolWaiting.has_element(*this))
-            sendMemoryPoolWaiting.erase(*this);
 
         if (receivedData != nullptr)
             pbuf_free(receivedData);
