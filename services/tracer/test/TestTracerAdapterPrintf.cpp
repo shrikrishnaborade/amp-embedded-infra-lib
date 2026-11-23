@@ -151,6 +151,18 @@ TEST_F(TracerAdapterPrintfTest, print_multiple_values)
     EXPECT_EQ("1002300", stream.Storage());
 }
 
+TEST_F(TracerAdapterPrintfTest, print_short_port_followed_by_string)
+{
+    Print(":%hu %s", 5001, "connected");
+    EXPECT_THAT(stream.Storage(), testing::Eq(":5001 connected"));
+}
+
+TEST_F(TracerAdapterPrintfTest, print_short_integer_conversions)
+{
+    Print("%hhd %hd %hhu %hx", 255, 65535, 257u, 65537u);
+    EXPECT_THAT(stream.Storage(), testing::Eq("-1 -1 1 1"));
+}
+
 TEST_F(TracerAdapterPrintfTest, print_string_with_dynamic_precision)
 {
     const char* str = "No admittance except on party business";

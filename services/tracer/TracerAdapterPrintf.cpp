@@ -51,6 +51,18 @@ namespace services
     {
         auto lengthSpecifier = 0;
 
+        if (*format == 'h')
+        {
+            ++format;
+            --lengthSpecifier;
+            if (*format == 'h')
+            {
+                ++format;
+                --lengthSpecifier;
+            }
+            return lengthSpecifier;
+        }
+
         while (*format == 'l')
         {
             ++lengthSpecifier;
@@ -134,12 +146,20 @@ namespace services
             case 'i':
                 if (lengthSpecifier >= 2)
                     tracer.Continue() << va_arg(*args, int64_t);
+                else if (lengthSpecifier == -2)
+                    tracer.Continue() << static_cast<int8_t>(va_arg(*args, int));
+                else if (lengthSpecifier == -1)
+                    tracer.Continue() << static_cast<int16_t>(va_arg(*args, int));
                 else
                     tracer.Continue() << va_arg(*args, int32_t);
                 break;
             case 'u':
                 if (lengthSpecifier >= 2)
                     tracer.Continue() << va_arg(*args, uint64_t);
+                else if (lengthSpecifier == -2)
+                    tracer.Continue() << static_cast<uint8_t>(va_arg(*args, unsigned int));
+                else if (lengthSpecifier == -1)
+                    tracer.Continue() << static_cast<uint16_t>(va_arg(*args, unsigned int));
                 else
                     tracer.Continue() << va_arg(*args, uint32_t);
                 break;
@@ -150,6 +170,10 @@ namespace services
             case 'x':
                 if (lengthSpecifier >= 2)
                     tracer.Continue() << infra::hex << width << va_arg(*args, uint64_t);
+                else if (lengthSpecifier == -2)
+                    tracer.Continue() << infra::hex << width << static_cast<uint8_t>(va_arg(*args, unsigned int));
+                else if (lengthSpecifier == -1)
+                    tracer.Continue() << infra::hex << width << static_cast<uint16_t>(va_arg(*args, unsigned int));
                 else
                     tracer.Continue() << infra::hex << width << va_arg(*args, uint32_t);
                 break;
@@ -157,6 +181,11 @@ namespace services
                 tracer.Continue() << static_cast<float>(va_arg(*args, double));
                 break;
             default:
+                while (lengthSpecifier < 0)
+                {
+                    tracer.Continue() << 'h';
+                    ++lengthSpecifier;
+                }
                 while (lengthSpecifier-- > 0)
                     tracer.Continue() << 'l';
                 tracer.Continue() << format;
