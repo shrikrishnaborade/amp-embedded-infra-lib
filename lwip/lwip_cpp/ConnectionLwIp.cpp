@@ -29,6 +29,8 @@ namespace services
         }
 
         tcp_ext_arg_callbacks emptyCallbacks{};
+        constexpr infra::Duration RETRY_SEND_INTERVAL = std::chrono::milliseconds(1);
+        constexpr infra::Duration IMMEDIATE_RETRY_DURATION = std::chrono::milliseconds(100);
     }
 
     infra::BoundedList<std::array<uint8_t, TCP_MSS>>::WithMaxSize<tcpSndQueueLen> ConnectionLwIp::sendMemoryPool;
@@ -188,8 +190,9 @@ namespace services
         else
         {
             sendBuffer = buffer;
-            retrySendTimer.Start(std::chrono::milliseconds(50), [this]()
+            retrySendTimer.Start(RETRY_SEND_INTERVAL, [this]()
                 {
+                    immediateRetryUntil = infra::Now() + IMMEDIATE_RETRY_DURATION;
                     RetrySend();
                 });
         }
@@ -347,7 +350,7 @@ namespace services
             }
         }
 
-        if (control != nullptr && !sendBuffer.empty() && tcp_sndbuf(control) >= sendBuffer.size())
+        if (!sendBuffer.empty() && infra::Now() < immediateRetryUntil)
             RetrySend();
 
         if (requestedSendSize != 0)
