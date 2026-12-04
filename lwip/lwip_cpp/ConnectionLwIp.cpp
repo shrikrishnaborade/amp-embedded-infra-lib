@@ -33,7 +33,7 @@ namespace services
         constexpr infra::Duration IMMEDIATE_RETRY_DURATION = std::chrono::milliseconds(100);
     }
 
-    infra::BoundedList<std::array<uint8_t, TCP_MSS>>::WithMaxSize<tcpSndQueueLen> ConnectionLwIp::sendMemoryPool;
+    infra::BoundedList<std::array<uint8_t, tcpSendChunkSize>>::WithMaxSize<tcpSendChunkCount> ConnectionLwIp::sendMemoryPool;
     infra::IntrusiveList<ConnectionLwIp> ConnectionLwIp::sendMemoryPoolWaiting;
 
     ConnectionLwIp::ConnectionLwIp(ConnectionFactoryLwIp& factory, tcp_pcb* control)
@@ -64,12 +64,6 @@ namespace services
 
         factory.connections.erase_slow(*this);
 
-        while (!sendBuffers.empty())
-        {
-            RemoveFromPool(sendBuffers.front());
-            sendBuffers.pop_front();
-        }
-
         if (!sendBufferForStream.empty())
             RemoveFromPool(sendBufferForStream);
 
@@ -97,7 +91,7 @@ namespace services
 
     std::size_t ConnectionLwIp::MaxSendStreamSize() const
     {
-        return tcp_mss(control);
+        return tcpSendChunkSize;
     }
 
     infra::SharedPtr<infra::StreamReaderWithRewinding> ConnectionLwIp::ReceiveStream()
@@ -172,17 +166,19 @@ namespace services
 
     bool ConnectionLwIp::PendingSend() const
     {
-        return !(sendBuffers.empty() && sendBufferForStream.empty() && sendBuffer.empty());
+        return !(unacknowledgedBytes == 0 && sendBufferForStream.empty() && sendBuffer.empty());
     }
 
     void ConnectionLwIp::SendBuffer(infra::ConstByteRange buffer)
     {
-        err_t result = tcp_write(control, buffer.begin(), static_cast<uint16_t>(buffer.size()), 0);
+        err_t result = tcp_write(control, buffer.begin(), static_cast<uint16_t>(buffer.size()), TCP_WRITE_FLAG_COPY);
         if (result == ERR_OK)
         {
             tcp_output(control);
-            sendBuffers.push_back(buffer);
+            unacknowledgedBytes += buffer.size();
             sendBuffer.clear();
+
+            RemoveFromPool(buffer);
 
             if (closing)
                 CloseAndDestroy();
@@ -222,7 +218,7 @@ namespace services
             return;
         }
 
-        if (!sendBuffers.full() && !sendMemoryPool.full() && sendBuffer.empty())
+        if (!sendMemoryPool.full() && sendBuffer.empty())
         {
             if (sendMemoryPoolWaiting.has_element(*this))
                 sendMemoryPoolWaiting.erase(*this);
@@ -333,22 +329,8 @@ namespace services
 
     err_t ConnectionLwIp::Sent(std::uint16_t len)
     {
-        while (len != 0)
-        {
-            really_assert(!sendBuffers.empty());
-            if (sendBuffers.front().size() <= len)
-            {
-                len -= static_cast<uint16_t>(sendBuffers.front().size());
-
-                RemoveFromPool(sendBuffers.front());
-                sendBuffers.pop_front();
-            }
-            else
-            {
-                sendBuffers.front().pop_front(len);
-                len = 0;
-            }
-        }
+        really_assert(len <= unacknowledgedBytes);
+        unacknowledgedBytes -= len;
 
         if (!sendBuffer.empty() && infra::Now() < immediateRetryUntil)
             RetrySend();

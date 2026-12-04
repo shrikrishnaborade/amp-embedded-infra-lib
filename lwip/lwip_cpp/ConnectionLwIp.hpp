@@ -18,7 +18,8 @@ namespace services
 {
     // #ifdef ESP_PLATFORM
     static const uint32_t tcpSndBuf = 4 * TCP_MSS;
-    static const uint32_t tcpSndQueueLen = ((4 * (tcpSndBuf) + (TCP_MSS - 1)) / (TCP_MSS));
+    static const uint32_t tcpSendChunkSize = 4 * TCP_MSS;
+    static const uint32_t tcpSendChunkCount = 5; // 5 chunks of 4 segments: same pool memory as 20 single segments
     static const uint32_t tcpWnd = (4 * TCP_MSS);
     // #else
     //     static const uint32_t tcpSndBuf = TCP_SND_BUF;
@@ -121,9 +122,9 @@ namespace services
         infra::ConstByteRange sendBuffer;
         infra::TimerSingleShot retrySendTimer;
         infra::TimePoint immediateRetryUntil = infra::TimePoint::min();
-        infra::BoundedDeque<infra::ConstByteRange>::WithMaxSize<tcpSndQueueLen> sendBuffers;
+        std::size_t unacknowledgedBytes = 0;
         infra::ByteRange sendBufferForStream;
-        static infra::BoundedList<std::array<uint8_t, TCP_MSS>>::WithMaxSize<tcpSndQueueLen> sendMemoryPool;
+        static infra::BoundedList<std::array<uint8_t, tcpSendChunkSize>>::WithMaxSize<tcpSendChunkCount> sendMemoryPool;
         static infra::IntrusiveList<ConnectionLwIp> sendMemoryPoolWaiting;
 
         pbuf* receivedData = nullptr;

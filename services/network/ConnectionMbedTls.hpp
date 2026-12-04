@@ -132,9 +132,10 @@ namespace services
         mbedtls_ctr_drbg_context ctr_drbg;
 
         infra::BoundedDeque<uint8_t>::WithMaxSize<1024> receiveBuffer;
-        infra::BoundedVector<uint8_t>::WithMaxSize<(64 + 2) * 1024> sendBuffer;
+        infra::BoundedVector<uint8_t>::WithMaxSize<(16 + 2) * 1024> sendBuffer;
         infra::BoundedString::WithStorage<MBEDTLS_SSL_MAX_HOST_NAME_LEN + 1> terminatedHostname;
         bool sending = false;
+        std::size_t sendBufferOffset = 0;
 
         infra::SharedOptional<StreamWriterMbedTls> streamWriter;
         std::size_t requestedSendSize = 0;

@@ -385,7 +385,7 @@ namespace services
     {
         while (!destructed && (initialHandshake || sending))
         {
-            infra::ConstByteRange range = infra::MakeRange(sendBuffer);
+            infra::ConstByteRange range = infra::MakeRange(sendBuffer.begin() + sendBufferOffset, sendBuffer.end());
             int result = initialHandshake
                              ? mbedtls_ssl_handshake(&sslContext)
                              : mbedtls_ssl_write(&sslContext, range.begin(), range.size());
@@ -426,9 +426,13 @@ namespace services
             }
             else
             {
-                sendBuffer.erase(sendBuffer.begin(), sendBuffer.begin() + result);
-                if (sendBuffer.empty())
+                sendBufferOffset += result;
+                if (sendBufferOffset == sendBuffer.size())
+                {
+                    sendBuffer.clear();
+                    sendBufferOffset = 0;
                     sending = false;
+                }
                 if (static_cast<std::size_t>(result) < range.size())
                     break;
             }
