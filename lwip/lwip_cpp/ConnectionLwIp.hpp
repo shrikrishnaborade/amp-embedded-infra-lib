@@ -16,10 +16,17 @@
 
 namespace services
 {
-    // #ifdef ESP_PLATFORM
+#ifdef ESP_PLATFORM
+    static const uint32_t tcpSndBuf = TCP_SND_BUF;
+    static const uint32_t tcpSendChunkSize = 4 * TCP_MSS;
+    static const uint32_t tcpSendChunkCount = tcpSndBuf / tcpSendChunkSize;
+    static_assert(tcpSndBuf >= tcpSendChunkSize && tcpSndBuf % tcpSendChunkSize == 0,
+        "TCP send capacity must be a positive multiple of the connection send chunk size");
+#else
     static const uint32_t tcpSndBuf = 4 * TCP_MSS;
     static const uint32_t tcpSendChunkSize = 4 * TCP_MSS;
     static const uint32_t tcpSendChunkCount = 5; // 5 chunks of 4 segments: same pool memory as 20 single segments
+#endif
     static const uint32_t tcpWnd = (4 * TCP_MSS);
     // #else
     //     static const uint32_t tcpSndBuf = TCP_SND_BUF;

@@ -1,3 +1,10 @@
+#ifdef ESP_PLATFORM
+#include <new>
+
+#include "esp_heap_caps.h"
+#include "esp_log.h"
+#endif
+
 #include "services/network/ConnectionMbedTls.hpp"
 #include "infra/event/EventDispatcherWithWeakPtr.hpp"
 #include "infra/util/ReallyAssert.hpp"
@@ -128,6 +135,28 @@ namespace services
     {
         if (connectionObserver != nullptr)
         {
+#ifdef ESP_PLATFORM
+#if defined(CONFIG_IDF_TARGET_ESP32P4) && defined(CONFIG_ESP_SYSTEM_ALLOW_RTC_FAST_MEM_AS_HEAP)
+            // Preserve DMA-capable RAM for the ESP-Hosted transport.
+            void* storage = heap_caps_malloc_prefer(sizeof(SendBufferStorage), 2,
+                MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT | MALLOC_CAP_RTCRAM,
+                MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+#else
+            void* storage = heap_caps_malloc(sizeof(SendBufferStorage), MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+#endif
+            if (storage == nullptr)
+            {
+                ESP_LOGE("ConnectionMbedTls", "Unable to allocate %zu bytes of internal RAM for the TLS send buffer", sizeof(SendBufferStorage));
+                TlsInitFailure(MBEDTLS_ERR_SSL_ALLOC_FAILED);
+                createdObserver(nullptr);
+                return;
+            }
+
+            sendBufferStorage.reset(new (storage) SendBufferStorage{});
+            sendBuffer.emplace(infra::MakeRange(*sendBufferStorage));
+            ESP_LOGI("ConnectionMbedTls", "Send buffer: %zu bytes at %p; internal DMA free=%zu",
+                sizeof(SendBufferStorage), storage, heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA | MALLOC_CAP_8BIT));
+#endif
             createdObserver(SharedFromThis());
             Attach(connectionObserver);
             if (aborting)
@@ -138,6 +167,23 @@ namespace services
         else
             createdObserver(nullptr);
     }
+
+    infra::BoundedVector<uint8_t>& ConnectionMbedTls::SendBuffer()
+    {
+#ifdef ESP_PLATFORM
+        return *sendBuffer;
+#else
+        return sendBuffer;
+#endif
+    }
+
+#ifdef ESP_PLATFORM
+    void ConnectionMbedTls::SendBufferDeleter::operator()(SendBufferStorage* storage) const
+    {
+        storage->~SendBufferStorage();
+        heap_caps_free(storage);
+    }
+#endif
 
     void ConnectionMbedTls::SendStreamAvailable(infra::SharedPtr<infra::StreamWriter>&& writer)
     {
@@ -250,7 +296,7 @@ namespace services
 
     std::size_t ConnectionMbedTls::MaxSendStreamSize() const
     {
-        return sendBuffer.max_size();
+        return SEND_BUFFER_SIZE;
     }
 
     infra::SharedPtr<infra::StreamReaderWithRewinding> ConnectionMbedTls::ReceiveStream()
@@ -385,7 +431,7 @@ namespace services
     {
         while (!destructed && (initialHandshake || sending))
         {
-            infra::ConstByteRange range = infra::MakeRange(sendBuffer.begin() + sendBufferOffset, sendBuffer.end());
+            infra::ConstByteRange range = infra::MakeRange(SendBuffer().begin() + sendBufferOffset, SendBuffer().end());
             int result = initialHandshake
                              ? mbedtls_ssl_handshake(&sslContext)
                              : mbedtls_ssl_write(&sslContext, range.begin(), range.size());
@@ -427,9 +473,9 @@ namespace services
             else
             {
                 sendBufferOffset += result;
-                if (sendBufferOffset == sendBuffer.size())
+                if (sendBufferOffset == SendBuffer().size())
                 {
-                    sendBuffer.clear();
+                    SendBuffer().clear();
                     sendBufferOffset = 0;
                     sending = false;
                 }
@@ -458,7 +504,7 @@ namespace services
     }
 
     ConnectionMbedTls::StreamWriterMbedTls::StreamWriterMbedTls(ConnectionMbedTls& connection, uint32_t size)
-        : infra::LimitedStreamWriter::WithOutput<infra::BoundedVectorStreamWriter>(std::in_place, connection.sendBuffer, size)
+        : infra::LimitedStreamWriter::WithOutput<infra::BoundedVectorStreamWriter>(std::in_place, connection.SendBuffer(), size)
         , connection(connection)
     {}
 

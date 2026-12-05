@@ -1,6 +1,12 @@
 #ifndef SERVICES_CONNECTION_MBED_TLS_HPP
 #define SERVICES_CONNECTION_MBED_TLS_HPP
 
+#ifdef ESP_PLATFORM
+#include <array>
+#include <memory>
+#include <optional>
+#endif
+
 #include "hal/synchronous_interfaces/SynchronousRandomDataGenerator.hpp"
 #include "infra/stream/BoundedDequeInputStream.hpp"
 #include "infra/stream/BoundedVectorOutputStream.hpp"
@@ -85,6 +91,7 @@ namespace services
         virtual void TlsLog(int level, const char* file, int line, const char* message);
 
     private:
+        infra::BoundedVector<uint8_t>& SendBuffer();
         void InitTls();
         int GetAuthMode(const ParametersWorkaround& parameters) const;
         void TryAllocateSendStream();
@@ -132,7 +139,20 @@ namespace services
         mbedtls_ctr_drbg_context ctr_drbg;
 
         infra::BoundedDeque<uint8_t>::WithMaxSize<1024> receiveBuffer;
-        infra::BoundedVector<uint8_t>::WithMaxSize<(16 + 2) * 1024> sendBuffer;
+#ifdef ESP_PLATFORM
+        static constexpr std::size_t SEND_BUFFER_SIZE = MBEDTLS_SSL_OUT_CONTENT_LEN;
+        using SendBufferStorage = std::array<infra::StaticStorage<uint8_t>, SEND_BUFFER_SIZE>;
+        struct SendBufferDeleter
+        {
+            void operator()(SendBufferStorage* storage) const;
+        };
+
+        std::unique_ptr<SendBufferStorage, SendBufferDeleter> sendBufferStorage;
+        std::optional<infra::BoundedVector<uint8_t>> sendBuffer;
+#else
+        static constexpr std::size_t SEND_BUFFER_SIZE = (16 + 2) * 1024;
+        infra::BoundedVector<uint8_t>::WithMaxSize<SEND_BUFFER_SIZE> sendBuffer;
+#endif
         infra::BoundedString::WithStorage<MBEDTLS_SSL_MAX_HOST_NAME_LEN + 1> terminatedHostname;
         bool sending = false;
         std::size_t sendBufferOffset = 0;
